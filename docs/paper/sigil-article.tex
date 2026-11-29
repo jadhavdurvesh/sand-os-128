@@ -18,8 +18,8 @@
 \hyphenpenalty=200 \tolerance=1200 \emergencystretch=1.5em
 
 % ---- journal-specific text (fill in) -----------------------------------------------------------------------
-\newcommand{\journal}{[Journal Name], [Year], [Vol.], [Pagination]}
-\newcommand{\journalshort}{[Journal Name], [Year], Vol. [0], No. [0]}
+\newcommand{\journal}{Current Computer Science, [Year], [Vol.], [Pagination]}
+\newcommand{\journalshort}{Current Computer Science, [Year], Vol. [0], No. [0]}
 \newcommand{\runningtitle}{Amortizing Authentication Checks in Tag-Free Capabilities}
 \newcommand{\authorshort}{Jadhav}
 
@@ -72,7 +72,7 @@
 \begin{multicols}{2}
 \raggedcolumns
 \section{Introduction}
-Memory-safety faults remain a leading source of software vulnerabilities, and capability architectures attack them in hardware by making every pointer an unforgeable token that carries its bounds and permissions. The best-known recent design, CHERI, keeps one validity tag per capability-sized word in memory and a tag controller to serve it [1,2]. A tag cannot be forged by ordinary stores, but it must be stored, cached and preserved by every path that moves memory. An alternative, going back to guarded pointers [3], is to place the protection in the pointer itself. Recent proposals authenticate pointers cryptographically inside a 64-bit pointer [4--6]; as we understand them, this limits the bits available for the authenticator or the address (we have not read all of these works in full, and do not claim to characterise them precisely).
+Memory-safety faults remain a leading source of software vulnerabilities [12], and capability architectures attack them in hardware by making every pointer an unforgeable token that carries its bounds and permissions. Capabilities themselves date to the 1960s [13,14]. The best-known recent design, CHERI, keeps one validity tag per capability-sized word in memory and a tag controller to serve it [1,2,9]; tagged memory can be made efficient with hierarchical tag caches [10]. A tag cannot be forged by ordinary stores, but it must be stored, cached and preserved by every path that moves memory. An alternative, going back to guarded pointers [3], is to place the protection in the pointer itself. Recent proposals authenticate pointers cryptographically inside a 64-bit pointer [4--6], as does ARM pointer authentication [11]; as we understand them, this limits the bits available for the authenticator or the address (we have not read all of these works in full, and do not claim to characterise them precisely).
 
 Authentication moves cost from memory to the core: if every use of a pointer needs a message authentication code (MAC) computation, the design may be slow. This study measures that cost on a design point that a 128-bit word allows: a full 64-bit base and a 40-bit code in the same value, with nothing truncated or encrypted. We make three contributions. First, a reproducible platform: a 128-bit instruction set implemented twice (Python and C), cross-checked on random programs. Second, an evaluation of two microarchitectural devices that skip repeated checks without changing any architectural result: a verified bit on each register and a verified-granule cache for capabilities loaded from memory. Third, a comparison with a tag-cache model over eighteen workloads, with an unoptimised gate-level estimate of the code's latency. We do not claim that tag-free authenticated capabilities, sealing or call gates are new [3--6,8]; we do not claim that either device is unprecedented, since our search was not exhaustive; and we do not show that the design beats tagged capabilities. The study is emulation-only, and its latencies are parameters.
 
@@ -158,6 +158,10 @@ The tree's hot upper levels hit in the cache: MACs fall from 60\,210 to 14\,763 
 \subsection{Tag-cache baseline}
 For the small workloads the tag cache has only compulsory misses (under 0.2\%). Irregular access stresses a four-line cache, which covers 32 KiB of data: sparse matrix-vector product and breadth-first search cost 122\% and 175\%, the tree 193\% and the 512 KiB list 35\%. With 16 or 64 lines these fall to 0.2--0.9\%, except the tree, which needs 64 lines (0.3\%; 16 lines still cost 29\%). A 64-line cache is 4 KiB of tag storage and costs under 0.7\% on every workload. Which design wins therefore depends on $L$ and on the tag cache's size and miss penalty, neither of which this study measures.
 
+\begin{figure}[H]\centering\includegraphics[width=0.96\columnwidth]{article-fig2.pdf}
+\caption{Modelled slowdown of the six larger benchmarks at $L=8$ and a 30-cycle tag miss, computed from Table 3. Without the verified bit every benchmark pays 112--255\%; with it only the tree still pays (126\%), where a four-line tag cache costs 193\%.}
+\end{figure}
+
 \subsection{Depth of the MAC}
 One SipRound maps to 41 gate levels and 2\,136 gates; the unrolled MAC to 269 levels and 17\,380 gates. At 16--24 levels per clock cycle that is 12--17 cycles unrolled and 16--24 for an iterative one-round-per-cycle unit. A real synthesis flow would shorten this, and SipHash-1-3 would remove three of the eight rounds, but a latency in the low teens is plausible. Fig. 2 shows the modelled slowdown against $L$ with this range shaded.
 
@@ -214,8 +218,14 @@ The software, experiments and text of this work were developed with substantial 
 \item[{[6]}] Unterguggenberger M, Schrammel D, Lamster L, Nasahl P, Mangard S. Cryptographically enforced memory safety. In: Proceedings of the 30th ACM Conference on Computer and Communications Security (CCS); 2023. doi:10.1145/3576915.3623138
 \item[{[7]}] Aumasson JP, Bernstein DJ. SipHash: a fast short-input PRF. In: Progress in Cryptology -- INDOCRYPT 2012; 2012.
 \item[{[8]}] Watson RNM, Norton R, Woodruff J, \emph{et al.} Fast protection-domain crossing in the CHERI capability-system architecture. IEEE Micro. 2016;36(5):38--49.
+\item[{[9]}] Woodruff J, Watson RNM, Chisnall D, \emph{et al.} The CHERI capability model: revisiting RISC in an age of risk. In: Proceedings of the 41st International Symposium on Computer Architecture (ISCA); 2014.
+\item[{[10]}] Joannou A, Woodruff J, Watson RNM, \emph{et al.} Efficient tagged memory. In: Proceedings of the IEEE International Conference on Computer Design (ICCD); 2017.
+\item[{[11]}] Liljestrand H, Nyman T, Wang K, Perez CC, Ekberg JE, Asokan N. PAC it up: towards pointer integrity using ARM pointer authentication. In: Proceedings of the 28th USENIX Security Symposium; 2019.
+\item[{[12]}] Szekeres L, Payer M, Wei T, Song D. SoK: eternal war in memory. In: Proceedings of the IEEE Symposium on Security and Privacy; 2013.
+\item[{[13]}] Dennis JB, Van Horn EC. Programming semantics for multiprogrammed computations. Commun ACM. 1966;9(3):143--55.
+\item[{[14]}] Levy HM. Capability-Based Computer Systems. Digital Press; 1984.
 \end{list}
 \end{multicols}
 \vfill
-\noindent\rule{0.46\textwidth}{0.4pt}\par\vspace{1pt}{\scriptsize $^{1}$Independent Researcher, India. $^{*}$Address correspondence to this author at the Independent Researcher, India; ORCID: 0009-0003-3779-2857; E-mail: [e-mail address]}
+\noindent\rule{0.46\textwidth}{0.4pt}\par\vspace{1pt}{\scriptsize $^{1}$Independent Researcher, India. $^{*}$Address correspondence to this author at the Independent Researcher, India; ORCID: 0009-0003-3779-2857; E-mail: jadhavdurvesh65@gmail.com}
 \end{document}
