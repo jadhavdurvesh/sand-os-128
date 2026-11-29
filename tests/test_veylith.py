@@ -363,6 +363,12 @@ class MacroBench(unittest.TestCase):
         name="breadth-first search (1024 nodes, 4096 edges)"; src,arrays=mb.PROGRAMS[name]
         for cap in (False,True):
             m,comp,_,_=cs.one(src,arrays,cap); cs.check(m,comp,src,arrays)
+class Claims(unittest.TestCase):
+    def test_headline_numbers_in_the_letter_match_the_measurements(self):
+        import sys
+        sys.path.insert(0,os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),"tools"))
+        import check_claims
+        for k,(got,want) in check_claims.claims().items(): self.assertEqual(got,want,k)
 class Fragmentation(unittest.TestCase):
     def test_rounding_and_buddy(self):
         import sys
