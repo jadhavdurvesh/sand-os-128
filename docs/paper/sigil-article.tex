@@ -1,0 +1,221 @@
+% Journal-article version of the Sigil study, laid out after the supplied Bentham Science "Research Article" template.
+% Placeholders to fill before submission are marked [..] (journal name, e-mail, article history).
+\documentclass[9pt,letterpaper]{extarticle}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[top=2.0cm,bottom=1.9cm,left=1.9cm,right=1.9cm,columnsep=0.55cm,headheight=14pt,headsep=0.3cm,footskip=0.7cm]{geometry}
+\usepackage{mathptmx}
+\usepackage{microtype}
+\usepackage{amsmath,graphicx,booktabs,array,multicol,enumitem,tikz,fancyhdr,titlesec,caption,etoolbox}
+\usepackage[table]{xcolor}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\input{numbers.tex}
+\definecolor{tgrey}{gray}{0.52}
+\definecolor{bar}{gray}{0.86}
+\setlength{\parindent}{1.1em}\setlength{\parskip}{0pt}\linespread{1.02}
+\setlist{nosep,leftmargin=1.2em}
+\hyphenpenalty=200 \tolerance=1200 \emergencystretch=1.5em
+
+% ---- journal-specific text (fill in) -----------------------------------------------------------------------
+\newcommand{\journal}{[Journal Name], [Year], [Vol.], [Pagination]}
+\newcommand{\journalshort}{[Journal Name], [Year], Vol. [0], No. [0]}
+\newcommand{\runningtitle}{Amortizing Authentication Checks in Tag-Free Capabilities}
+\newcommand{\authorshort}{Jadhav}
+
+% ---- headers and footers --------------------------------------------------------------------------------------
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyhead[LE]{\footnotesize\textbf{\thepage}\hspace{0.8em}\textbf{\textit{\journalshort}}}
+\fancyhead[RE]{\footnotesize\textbf{\textit{\authorshort}}}
+\fancyhead[LO]{\footnotesize\textbf{\textit{\runningtitle}}}
+\fancyhead[RO]{\footnotesize\textbf{\textit{\journalshort}}\hspace{0.8em}\textbf{\thepage}}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+  \fancyhead[C]{\footnotesize\textbf{\textit{\journal}}}\fancyhead[R]{\footnotesize\textbf{\thepage}}
+  \fancyfoot[C]{\footnotesize\textbf{XXXX-XXXX/year \$XX.00+.00}\hspace{2.2em}\textbf{\copyright{} Year Bentham Science Publishers}}}
+
+% ---- headings ---------------------------------------------------------------------------------------------
+\titleformat{\section}{\normalfont\bfseries\small}{\thesection.}{0.35em}{\MakeUppercase}
+\titlespacing*{\section}{0pt}{9pt}{3pt}
+\titleformat{\subsection}{\normalfont\bfseries\itshape\small}{\thesubsection.}{0.35em}{}
+\titlespacing*{\subsection}{0pt}{5pt}{2pt}
+\newcommand{\backsec}[1]{\par\vspace{6pt}{\noindent\bfseries\small\MakeUppercase{#1}}\par\vspace{2pt}}
+
+% ---- captions ---------------------------------------------------------------------------------------------
+\DeclareCaptionLabelFormat{tabf}{\textbf{#1 #2.}}
+\DeclareCaptionLabelFormat{figf}{\textbf{#1 (#2).}}
+\captionsetup[table]{labelformat=tabf,labelsep=space,font=footnotesize,justification=justified,singlelinecheck=false,skip=3pt,position=top}
+\captionsetup[figure]{labelformat=figf,name=Fig.,labelsep=space,font=footnotesize,justification=justified,singlelinecheck=false,skip=4pt}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\newcommand{\hd}[1]{\cellcolor{bar}\textbf{#1}}
+\setlength{\arrayrulewidth}{0.5pt}\renewcommand{\arraystretch}{1.12}
+
+\begin{document}\thispagestyle{first}
+\noindent\hfill\colorbox{bar}{\footnotesize\textbf{\textit{Send Orders for Reprints to reprints@benthamscience.net}}}\par\vspace{2pt}
+\noindent\colorbox{bar}{\parbox{\dimexpr\textwidth-2\fboxsep}{\small\textbf{RESEARCH ARTICLE}}}\par\vspace{6pt}
+\noindent{\LARGE\bfseries\color{tgrey}\raggedright Amortizing Message Authentication Checks in Tag-Free 128-Bit Capabilities: An Emulation Study\par}\vspace{8pt}
+\noindent{\color{tgrey}\large Durvesh M. Jadhav$^{1*}$}\par\vspace{9pt}
+
+\noindent\begin{minipage}[t]{0.255\textwidth}\vspace{0pt}
+\rule{\linewidth}{0.4pt}\par\vspace{2pt}
+\centering\scriptsize\textbf{A R T I C L E \ \ H I S T O R Y}\par\vspace{1pt}\rule{\linewidth}{0.4pt}\par\raggedright\vspace{3pt}
+\tiny Received:\par\vspace{3pt}Revised:\par\vspace{3pt}Accepted:\par\vspace{6pt}\textit{DOI:}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.715\textwidth}\vspace{0pt}\small\linespread{1.0}\selectfont
+\textbf{Abstract:} \textbf{\textit{Background:}} Capabilities that carry their own message authentication code instead of an out-of-band tag need no tag memory, but appear to pay a code computation on every use.
+\textbf{\textit{Objective:}} To measure that cost, and to test two ways of avoiding most of it, against a tag-cache baseline.
+\textbf{\textit{Methods:}} On Veylith, an all-128-bit instruction set implemented twice and cross-checked by differential fuzzing, a 128-bit capability holds a 64-bit base, bounds, permissions and a 40-bit SipHash-based code. Eighteen workloads (footprints up to 512 KiB, eleven compiler-generated) were run with a per-register verified bit and a verified-granule cache; latencies were modelled as parameters, and the code was mapped to gates.
+\textbf{\textit{Results:}} The verified bit removed every check in array code (otherwise a modelled 74--194\% slowdown at an 8-cycle check) but not in pointer-rich code: a binary search tree with capability links still needed a check for 49\% of uses (126\% slowdown). The granule cache reduced this to 16--31\%. A 4 KiB tag cache cost under 0.7\% on every workload. An unoptimised gate mapping gave 269 logic levels, about 12--17 cycles.
+\textbf{\textit{Conclusion:}} Cached verification is necessary for tag-free capabilities, but on these emulated workloads a modest tag cache is faster on pointer-rich code; the case for authenticated pointers rests on properties not quantified here.\par\vspace{3pt}
+\end{minipage}\par\vspace{5pt}
+\noindent\hspace{0.265\textwidth}\begin{minipage}[t]{0.715\textwidth}\small\textbf{Keywords:} capability architecture, memory safety, message authentication code, SipHash, 128-bit instruction set, microarchitecture, tag cache, emulation.\end{minipage}\par\vspace{8pt}
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+\begin{multicols}{2}
+\raggedcolumns
+\section{Introduction}
+Memory-safety faults remain a leading source of software vulnerabilities, and capability architectures attack them in hardware by making every pointer an unforgeable token that carries its bounds and permissions. The best-known recent design, CHERI, keeps one validity tag per capability-sized word in memory and a tag controller to serve it [1,2]. A tag cannot be forged by ordinary stores, but it must be stored, cached and preserved by every path that moves memory. An alternative, going back to guarded pointers [3], is to place the protection in the pointer itself. Recent proposals authenticate pointers cryptographically inside a 64-bit pointer [4--6]; as we understand them, this limits the bits available for the authenticator or the address (we have not read all of these works in full, and do not claim to characterise them precisely).
+
+Authentication moves cost from memory to the core: if every use of a pointer needs a message authentication code (MAC) computation, the design may be slow. This study measures that cost on a design point that a 128-bit word allows: a full 64-bit base and a 40-bit code in the same value, with nothing truncated or encrypted. We make three contributions. First, a reproducible platform: a 128-bit instruction set implemented twice (Python and C), cross-checked on random programs. Second, an evaluation of two microarchitectural devices that skip repeated checks without changing any architectural result: a verified bit on each register and a verified-granule cache for capabilities loaded from memory. Third, a comparison with a tag-cache model over eighteen workloads, with an unoptimised gate-level estimate of the code's latency. We do not claim that tag-free authenticated capabilities, sealing or call gates are new [3--6,8]; we do not claim that either device is unprecedented, since our search was not exhaustive; and we do not show that the design beats tagged capabilities. The study is emulation-only, and its latencies are parameters.
+
+\section{Materials and Methods}
+\subsection{Platform}
+Veylith is a research instruction set in which every register, address and instruction is 128 bits wide. It has 128 registers, a 16-byte instruction word, a small kernel, and two implementations of one specification: a reference machine in Python and a native machine in C using a 128-bit integer type. The two are compared instruction by instruction and cycle by cycle on random programs by a differential fuzzer that also generates capability faults, spilled and reloaded capabilities and deliberately forged ones. The repository's test suite (86 tests at the time of writing) passes on three Python versions in continuous integration. Two implementations by one author detect implementation slips, not specification errors.
+
+\subsection{The Sigil capability}
+A Sigil is a 128-bit value (Fig. 1). The low 64 bits are a base address; the next 24 bits give a power-of-two exponent, a length multiplier $\ell$ from 1 to 256, and permissions, so the capability names $[b,\,b+\ell 2^{e})$ with the base aligned to $2^{e}$. The top 40 bits are a MAC: the leading 40 bits of SipHash-2-4 [7] under a 128-bit key held in a kernel-only register, computed over the other 88 bits. Capability loads and stores check the MAC, permissions and bounds, with immediate or register-indexed offsets, and trap on failure. Only the kernel may mint a capability from raw values; user code can only narrow bounds and permissions. A forged value passes with probability $2^{-40}$ (300,000 random forgeries were all rejected), and capability-addressed memory is $2^{64}$ bytes rather than the machine's $2^{128}$. The implementation also provides sealed capabilities and call gates, which this study does not use.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=0.0225\linewidth,y=1cm,font=\tiny]
+  \def\h{0.55}
+  \foreach \a/\b/\t/\c in {0/40/{MAC (40)}/gray!35, 40/48/{perm}/gray!15, 48/56/{exp}/gray!25, 56/64/{$\ell{-}1$}/gray!15, 64/128/{base (64 bits)}/gray!8} {
+    \filldraw[fill=\c,draw=black,line width=0.4pt] (\a/3.2+0,0) rectangle (\b/3.2,\h);
+    \node at ({(\a+\b)/6.4},{\h/2}) {\t};}
+  \node[anchor=south] at (0,\h) {127}; \node[anchor=south] at (40/3.2,\h) {87}; \node[anchor=south] at (64/3.2,\h) {63}; \node[anchor=south] at (128/3.2,\h) {0};
+  \node[anchor=north,align=center] at (40/6.4+0,0) {SipHash-2-4, top 40 bits, over bits 87:0};
+\end{tikzpicture}
+\caption{Layout of the 128-bit Sigil capability. The permission field is bits 87:80, the exponent 79:72 and the length multiplier 71:64.}
+\end{figure}
+
+\subsection{Verified bit}
+Each register carries one microarchitectural bit. It is set when the machine itself mints the value (the capability-creating instructions) or after the first successful MAC check of that register, and cleared by every other write to the register, by the spill and refill of an isolated call, and by any change of key. Memory remains tag-free: a capability loaded from memory is unverified until first used. The bit never changes an architectural result. A differential test runs every fuzz program with the bit on, with an audit that recomputes the MAC on every flag hit, and off, and requires identical output, registers, memory and instruction counts.
+
+\subsection{Verified-granule cache}
+The bit cannot help a capability loaded from memory. A verified-granule cache therefore remembers which 16-byte memory granules held a capability whose MAC was already verified. Loading a register from such a granule sets its verified bit without a MAC. A store to the granule, a key change, an isolated-call spill or eviction removes the entry. The cache is microarchitectural, costs about one bit per 16 bytes of cache (0.8\% of its capacity) and is never written to memory. The fuzzer requires identical results with the cache on (capacities of one to eight granules) and off, including programs that spill a capability, reload it and sometimes forge it, and a unit test shows that a store to a cached granule forces the forged value to be checked. In the study, capacity is counted in granules under least-recently-used replacement, an approximation of a real cache.
+
+\subsection{Cost model and tag-cache baseline}
+All counts are retired instructions on a deterministic emulator, not cycles. Capability uses and MAC computations are measured, with and without the devices. The cost of a MAC is modelled as $L$ extra cycles per computation, reported for $L=2$ and $L=8$ and plotted up to 16; the slowdown reported is relative to the same capability code with free checks. The baseline is a CHERI-style tag cache: fully associative, least-recently-used, with 64-byte tag lines each covering 8 KiB of data (one tag bit per 16 bytes), 4, 16 or 64 lines, a 30-cycle miss, driven by the measured stream of data addresses. $L$ and the miss penalty are parameters because no hardware exists; every modelled number is linear in one of them, and the tables span a range rather than one chosen value.
+
+\subsection{Gate-level estimate of the MAC}
+The MAC was written in Verilog (eight SipRounds: two for each of two message words and four for finalisation), checked against the Python MAC on random vectors with the open-source Yosys evaluator, and mapped to two-input gates. The optimiser (ABC) does not run in the WebAssembly build of Yosys available to us, so no logic optimisation was applied; the result is a topological depth, not a timing result for any process.
+
+\section{Experimental}
+Eighteen workloads were run in three groups, each through raw loads and stores and through capabilities. \emph{Hand-written (six):} insertion sort of 64 values, an $8\times 8$ matrix multiply, an open-addressing hash table, a byte checksum, a linked list whose \texttt{next} field is itself a capability, and that list over 16\,384 nodes (512 KiB). \emph{Toy-compiled (six):} a small compiler from a Python subset to the instruction set produced a sieve, bubble sort, $6\times 6$ matrix multiply, histogram, binary search and knapsack. It emits one capability per array in a register and never spills a capability. \emph{Larger benchmarks (six, 64--184 KiB):} merge sort, a compressed-sparse-row matrix-vector product, breadth-first search, longest-common-subsequence dynamic programming, a stencil sweep (all compiled), and a binary search tree of 4096 nodes whose child links are capabilities, built on the host and probed by 4096 lookups. Every final variable and array of every workload equals ordinary Python execution of the same source. We also record the registers written per 3000-instruction scheduler quantum. All scripts, data files and the Verilog are in the repository named under Availability of Data and Materials, and a script cross-checks the headline numbers quoted in the text against the measurement files.
+
+\section{Results}
+\subsection{Array code}
+With one capability per array held in a register, the verified bit leaves zero MAC computations after minting (Tables 1 and 2). Without it, every access pays: a modelled 111--194\% slowdown at $L=8$ for the hand-written array workloads and 74--171\% for the compiled programs. This is a result about register reuse, and a weak test of capability-heavy code, because the compiler never spills a capability.
+
+\begin{table}[H]\centering\scriptsize\setlength{\tabcolsep}{2.4pt}
+\caption{Hand-written workloads. Slowdown is over the same capability code with free checks; the tag cache uses a 30-cycle miss. ``Bit'' means with the verified bit.}
+\begin{tabular}{|l|r|r|r|r|r|r|}\hline
+\hd{Workload} & \hd{Cap. uses} & \hd{MACs, bit} & \hd{\% no bit, $L{=}8$} & \hd{\% bit, $L{=}8$} & \hd{\% tag, 4 lines} & \hd{\% tag, 64 lines}\\\hline
+\LetRowsH
+\end{tabular}
+\end{table}
+
+\begin{table}[H]\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\caption{Toy-compiled programs. ``No bit'': modelled slowdown at $L=8$ without the verified bit; ``Max regs'': most registers written in one 3000-instruction quantum.}
+\begin{tabular}{|l|r|r|r|r|}\hline
+\hd{Program} & \hd{Cap. uses} & \hd{MACs, bit} & \hd{No bit, \%} & \hd{Max regs}\\\hline
+\LetCompRowsH
+\end{tabular}
+\end{table}
+
+\subsection{Pointers in memory}
+When the \texttt{next} capability is loaded from memory, each hop uses an unverified register: 5\,080 of 10\,240 uses need a MAC in the small list, and 32\,766 of 65\,536 in the 512 KiB list. The modelled slowdown with the bit is 125\% and 64\% at $L=8$ (31\% and 16\% at $L=2$). Tag-free capabilities pay about one check per distinct pointer loaded; a tagged design does not pay this in cycles.
+
+\subsection{Larger benchmarks}
+The five compiled array benchmarks again need no MAC with the bit (112--180\% without it; Table 3). The tree is the opposite case: each hop loads a capability from memory, 60\,210 of 122\,468 uses need a MAC, and the modelled slowdown is 126\% at $L=8$ even with the bit.
+
+\begin{table*}[t]\centering\scriptsize\setlength{\tabcolsep}{4pt}
+\caption{Larger benchmarks. Tag-cache columns use a 30-cycle miss and 8 KiB of data per 64-byte tag line. SpMV: sparse matrix-vector product; BFS: breadth-first search; LCS: longest common subsequence; BST: binary search tree with capability links.}
+\begin{tabular}{|l|r|r|r|r|r|r|r|r|}\hline
+\hd{Benchmark} & \hd{Footprint, KiB} & \hd{Cap. uses} & \hd{MACs, bit} & \hd{\% no bit, $L{=}8$} & \hd{\% bit, $L{=}8$} & \hd{\% tag, 4 lines} & \hd{\% tag, 16 lines} & \hd{\% tag, 64 lines}\\\hline
+\MacroRowsH
+\end{tabular}
+\end{table*}
+
+\subsection{Verified-granule cache}
+The tree's hot upper levels hit in the cache: MACs fall from 60\,210 to 14\,763 with 16 KiB of coverage and to 7\,538 with 64 KiB, and the modelled slowdown at $L=8$ from 126\% to 31\% and 16\% (Table 4). The 128-node list needs only its first pass. The 512 KiB list gains nothing until the cache covers its 256 KiB of capability granules: a cyclic-access cliff, since a walk that revisits every node in the same order never finds one still cached when a cache is smaller than the walk.
+
+\begin{table*}[t]\centering\scriptsize\setlength{\tabcolsep}{4pt}
+\caption{MAC computations with a verified-granule cache; coverage is counted in 16-byte granules under least-recently-used replacement.}
+\begin{tabular}{|l|r|r|r|r|r|r|r|r|}\hline
+\hd{Workload} & \hd{None} & \hd{4 KiB} & \hd{16 KiB} & \hd{64 KiB} & \hd{256 KiB} & \hd{\% none, $L{=}8$} & \hd{\% 16 KiB} & \hd{\% 64 KiB}\\\hline
+\VcRowsH
+\end{tabular}
+\end{table*}
+
+\subsection{Tag-cache baseline}
+For the small workloads the tag cache has only compulsory misses (under 0.2\%). Irregular access stresses a four-line cache, which covers 32 KiB of data: sparse matrix-vector product and breadth-first search cost 122\% and 175\%, the tree 193\% and the 512 KiB list 35\%. With 16 or 64 lines these fall to 0.2--0.9\%, except the tree, which needs 64 lines (0.3\%; 16 lines still cost 29\%). A 64-line cache is 4 KiB of tag storage and costs under 0.7\% on every workload. Which design wins therefore depends on $L$ and on the tag cache's size and miss penalty, neither of which this study measures.
+
+\subsection{Depth of the MAC}
+One SipRound maps to 41 gate levels and 2\,136 gates; the unrolled MAC to 269 levels and 17\,380 gates. At 16--24 levels per clock cycle that is 12--17 cycles unrolled and 16--24 for an iterative one-round-per-cycle unit. A real synthesis flow would shorten this, and SipHash-1-3 would remove three of the eight rounds, but a latency in the low teens is plausible. Fig. 2 shows the modelled slowdown against $L$ with this range shaded.
+
+\begin{figure}[H]\centering\includegraphics[width=0.96\columnwidth]{letter-fig.pdf}
+\caption{Modelled slowdown against MAC latency $L$, computed from the measured counts; the shaded band is the unoptimised gate-depth estimate. Dotted lines are tag-cache costs for the 512 KiB list at a 30-cycle miss, independent of $L$.}
+\end{figure}
+
+\subsection{Register state}
+At most 16 of 128 registers were written in any 3000-instruction quantum (13 in the compiled programs), so a hardware dirty mask would avoid roughly 87--96\% of the register words moved on a context switch for programs like these.
+
+\section{Discussion}
+Caching verification is necessary for tag-free MAC capabilities. Without it the modelled cost of array code is 74--194\% at an 8-cycle MAC, and with it nearly zero. Pointer-rich code is the difficult case: capabilities loaded from memory still cost about one MAC per distinct pointer, which the verified-granule cache reduces to 16--31\% for the tree but a modest tag cache avoids almost entirely. On this evidence the MAC design does not win on cycles.
+
+\emph{When would one choose it?} The case rests on properties we have not quantified. A capability that carries its own authentication survives memory copies, direct memory access, paging and serialisation through paths that are not tag-aware, whereas a tag is lost when bytes leave tagged memory. A MAC design needs no DRAM tag storage, no tag controller and no change to memory width. And the cost falls only on the first use of a pointer loaded from memory, which is rare in array-dominated code. Whether those properties outweigh a latency in the low teens of cycles per distinct pointer is a question for a real implementation.
+
+\emph{Positioning.} Guarded pointers [3] are the closest ancestor: a pointer with permissions and a power-of-two segment length, protected by a tag bit. CHERI [1,2] keeps a tag per 128-bit word; CHERI's domain-crossing work [8] bounds the cost of calls between protection domains. The schemes in [4--6] authenticate pointers cryptographically within 64 bits. The Sigil differs only in the design point a 128-bit word allows. We have not found a published evaluation of a verified bit or granule cache for MAC-authenticated capabilities, but our search was not exhaustive.
+
+\emph{Limitations.} The study is emulation only: no timing, no process library, no area or energy. $L$ and the tag-miss penalty are parameters, and the gate depth is not a timing result. The granule cache is modelled per granule rather than per cache line, ignores coherence traffic and does not address transient-execution exposure from speculatively using a not-yet-verified capability, which is why we do not model a speculative check. The benchmarks are kernels of up to about $10^{6}$ instructions and at most 512 KiB; the compiler has no functions and no spills; the tree is built on the host, not by a capability-aware allocator; there is no real application, operating-system workload or multi-core behaviour. The 40-bit code is a design choice, with no per-object revocation and no side-channel analysis.
+
+\section{Conclusion}
+Tag-free capabilities need verification to be cached: with a verified bit, array code pays almost no MAC cost, while capabilities loaded from memory still cost about one MAC per distinct pointer. A verified-granule cache reduced that cost for a pointer-rich tree from 126\% to 16--31\% at an 8-cycle MAC, but a tag cache of a few kilobytes avoided it almost entirely, and an unoptimised gate mapping suggests a MAC latency in the low teens of cycles. The open problem is the residual first-use latency, to be measured in a real implementation and a larger workload set.
+
+\backsec{List of Abbreviations}
+MAC: message authentication code; CHERI: Capability Hardware Enhanced RISC Instructions; DRAM: dynamic random-access memory; SpMV: sparse matrix-vector product; BFS: breadth-first search; LCS: longest common subsequence; BST: binary search tree; RTL: register-transfer level.
+
+\backsec{Ethics Approval and Consent to Participate}
+Not applicable.
+
+\backsec{Human and Animal Rights}
+Not applicable. No humans, animals or plants were involved in this research.
+
+\backsec{Consent for Publication}
+Not applicable.
+
+\backsec{Availability of Data and Materials}
+The data supporting the findings of the article are available in the repository ``sand-os-128'' at https://github.com/jadhavdurvesh/sand-os-128 (directories \texttt{tools}, \texttt{rtl}, \texttt{docs/paper}); the scripts \texttt{cyclemodel.py}, \texttt{compiled\_study.py}, \texttt{macro\_bench.py}, \texttt{vcache\_study.py}, \texttt{synth\_mac.py} and \texttt{check\_claims.py} regenerate every table and figure.
+
+\backsec{Funding}
+None. [Confirm before submission.]
+
+\backsec{Conflict of Interest}
+The author declares no conflict of interest, financial or otherwise. [Confirm before submission.]
+
+\backsec{Acknowledgements}
+The software, experiments and text of this work were developed with substantial assistance from an AI assistant (Claude, Anthropic). The author directed the work, reviewed the results and takes responsibility for the content. [Edit to match the journal's AI-use policy.]
+
+\backsec{References}
+\begin{list}{}{\setlength{\leftmargin}{1.6em}\setlength{\labelwidth}{1.6em}\setlength{\labelsep}{0pt}\setlength{\itemsep}{1pt}\setlength{\topsep}{2pt}\setlength{\parsep}{0pt}}\footnotesize
+\item[{[1]}] Watson RNM, Woodruff J, Neumann PG, \emph{et al.} CHERI: a hybrid capability-system architecture for scalable software compartmentalization. In: Proceedings of the IEEE Symposium on Security and Privacy; 2015.
+\item[{[2]}] Watson RNM, \emph{et al.} Capability Hardware Enhanced RISC Instructions: CHERI instruction-set architecture. Technical Report UCAM-CL-TR-987. University of Cambridge Computer Laboratory.
+\item[{[3]}] Carter NP, Keckler SW, Dally WJ. Hardware support for fast capability-based addressing. In: Proceedings of the International Conference on Architectural Support for Programming Languages and Operating Systems (ASPLOS); 1994.
+\item[{[4]}] Intel Corporation. Crypto-enforced capabilities for isolation. US Patent 10706164 B2.
+\item[{[5]}] LeMay M, Rakshit J, Deutsch S, \emph{et al.} Cryptographic capability computing. In: Proceedings of the 54th IEEE/ACM International Symposium on Microarchitecture (MICRO); 2021. doi:10.1145/3466752.3480076
+\item[{[6]}] Unterguggenberger M, Schrammel D, Lamster L, Nasahl P, Mangard S. Cryptographically enforced memory safety. In: Proceedings of the 30th ACM Conference on Computer and Communications Security (CCS); 2023. doi:10.1145/3576915.3623138
+\item[{[7]}] Aumasson JP, Bernstein DJ. SipHash: a fast short-input PRF. In: Progress in Cryptology -- INDOCRYPT 2012; 2012.
+\item[{[8]}] Watson RNM, Norton R, Woodruff J, \emph{et al.} Fast protection-domain crossing in the CHERI capability-system architecture. IEEE Micro. 2016;36(5):38--49.
+\end{list}
+\end{multicols}
+\vfill
+\noindent\rule{0.46\textwidth}{0.4pt}\par\vspace{1pt}{\scriptsize $^{1}$Independent Researcher, India. $^{*}$Address correspondence to this author at the Independent Researcher, India; ORCID: 0009-0003-3779-2857; E-mail: [e-mail address]}
+\end{document}

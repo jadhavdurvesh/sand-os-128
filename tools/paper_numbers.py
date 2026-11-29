@@ -50,3 +50,18 @@ with open(os.path.join(root, "docs/paper/numbers.tex"), "w") as f:
     for k, v in M.items():
         f.write(f"\\newcommand{{\\{k}}}{{{v}}}\n")
 print(open(os.path.join(root, "docs/paper/numbers.tex")).read())
+
+
+def add_hline_variants():
+    """Journal template wants full cell borders: emit \\XH versions of the table-row macros with a rule after every row."""
+    import re
+    path = os.path.join(root, "docs/paper/numbers.tex"); text = open(path).read(); extra = []
+    for name in ("LetRows", "LetCompRows", "MacroRows", "VcRows"):
+        m = re.search(r"\\newcommand\{\\" + name + r"\}\{(.*)\}\n", text)
+        if m:
+            extra.append("\\newcommand{\\" + name + "H}{" + m.group(1).replace("\\\\", "\\\\ \\hline") + "}\n")
+    open(path, "w").write(text + "".join(extra))
+
+
+add_hline_variants()
+
