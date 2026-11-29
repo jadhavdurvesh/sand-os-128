@@ -115,7 +115,11 @@ class Machine:
         self.cycles = 0
         self.use_vok = True                      # False = verify the MAC on every use (flag-free baseline)
         self.vok_audit = False                   # True = assert every flag hit is really a valid capability
-        self.cstats = {"uses": 0, "macs": 0}     # capability uses vs MAC computations
+        self.cstats = {"uses": 0, "macs": 0, "vhits": 0}     # capability uses vs MAC computations
+        self.vcache = None                       # verified-granule cache: OrderedDict of 16-byte granules whose capability MAC was verified in memory-resident form
+        self.vcache_cap = 0
+        self.origin = [-1] * isa.NUM_VEYLS       # granule address a register was loaded from, if it still holds that exact value
+        self._last = -1
         self.dirty = 0                           # bitmask of registers written since the host last cleared it
         self.touched = 0                         # bitmask of registers named by any executed Glyph since cleared
         self.opcount = {}                        # executed Glyphs by mnemonic
@@ -167,6 +171,7 @@ class Machine:
         self._check(addr, size, "r")
         if self.access_log is not None:
             self.access_log.append(("r", addr, size))
+        self._last = addr
         return int.from_bytes(self.ram[addr:addr + size], "little")
 
     def _store(self, addr, size, value):
@@ -174,6 +179,9 @@ class Machine:
         if self.access_log is not None:
             self.access_log.append(("w", addr, size))
         value &= (1 << (size * 8)) - 1
+        if self.vcache:
+            for g in range(addr >> 4, ((addr + size - 1) >> 4) + 1):
+                self.vcache.pop(g, None)
         if region == "console":
             self.console.append(value)
         elif region == "gpu":
@@ -218,11 +226,17 @@ class Machine:
             self.framebuffer[start:start + len(row)] = row
 
     # ---- execution --------------------------------------------------------
+    def enable_vcache(self, granules):
+        """Model a verified-granule cache of the given capacity (16-byte granules)."""
+        from collections import OrderedDict
+        self.vcache, self.vcache_cap = OrderedDict(), granules
+
     def _write(self, rd, value):
         if rd:
             self.v[rd] = value & MASK
             self.vok[rd] = False
             self.dirty |= 1 << rd
+            self.origin[rd] = -1
 
     def _cp(self, rd, value):
         """Write a capability the machine itself just minted: its MAC is valid by construction."""
@@ -241,6 +255,11 @@ class Machine:
         p = sigil_parse(self.csr[11], a)
         if p is not None and ra:
             self.vok[ra] = self.use_vok
+            g = self.origin[ra]
+            if self.vcache is not None and g >= 0 and self.use_vok:
+                self.vcache[g] = True; self.vcache.move_to_end(g)
+                if len(self.vcache) > self.vcache_cap:
+                    self.vcache.popitem(last=False)
         return p
 
     def step(self):
@@ -261,7 +280,13 @@ class Machine:
             if dec is None:
                 raise Trap(CAUSE_ILLEGAL, raw & MASK)
             name = dec[0]
+            self._last = -1
             self._execute(dec, pc)
+            if self.vcache is not None and self._last >= 0 and name in _VLOADS and dec[1] and not self._last & 15:
+                g = self._last >> 4
+                self.origin[dec[1]] = g
+                if g in self.vcache and self.use_vok:
+                    self.vcache.move_to_end(g); self.vok[dec[1]] = True; self.cstats["vhits"] += 1
             self.cycles += 1
             self.opcount[name] = self.opcount.get(name, 0) + 1
         except Trap as t:
@@ -354,6 +379,8 @@ class Machine:
             data = sigil_make(self.csr[11], p[0], p[1] & ~(SIGIL_SEALED | SIGIL_GATE), p[2])
             for i in range(1, 129):
                 self.ram[cs + 16 * (i - 1):cs + 16 * i] = self.v[i].to_bytes(16, "little")
+                if self.vcache:
+                    self.vcache.pop((cs >> 4) + i - 1, None)
                 if i > 4:
                     self.v[i] = 0
                     self.vok[i] = False
@@ -432,6 +459,8 @@ class Machine:
                 raise Trap(CAUSE_ILLEGAL, imm)
             self.csr[imm] = a
             if imm == 11:
+                if self.vcache is not None:
+                    self.vcache.clear()
                 self.vok = [False] * isa.NUM_VEYLS      # a new key invalidates every cached verification
         else:  # pragma: no cover - decode() only yields table names
             raise Trap(CAUSE_ILLEGAL, 0)
@@ -501,6 +530,7 @@ _ALUI = {
 }
 _LOADS = {"lb": (1, 0), "lh": (2, 0), "lw": (4, 0), "ld": (8, 0), "lq": (16, 0),
           "lbs": (1, 1), "lhs": (2, 1), "lws": (4, 1), "lds": (8, 1)}
+_VLOADS = {"lq", "clq", "clqx"}
 _CLOADS = {"clb": 1, "clq": 16, "clbx": 1, "clqx": 16}
 _CSTORES = {"csb": 1, "csq": 16, "csbx": 1, "csqx": 16}
 _INDEXED = {"clbx", "clqx", "csbx", "csqx"}

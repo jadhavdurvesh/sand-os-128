@@ -57,6 +57,12 @@ def program(seed, length=220):
                 L.append(f"li v13, {rng.choice([rng.randrange(0, 280), -1, 1 << 100])}")
                 op = rng.choice(["clbx", "clqx", "csbx", "csqx"])
                 L.append(f"{op} {reg()}, {cr()}, v13")
+            elif j < 0.68:
+                off = rng.randrange(0, 256, 16); d = reg()                # spill a capability to memory, reload it (maybe forged), use it
+                L += [f"sq [v16 + {off}], {cr()}", f"lq {d}, [v16 + {off}]"]
+                if rng.random() < 0.3:
+                    L.append(f"xori {d}, {d}, {1 << rng.randrange(64, 79)}")
+                L.append(f"clq {reg()}, [{d} + 0]")
             elif j < 0.8:
                 op = rng.choice(["clb", "clq"]); w = 1 if op == "clb" else 16
                 L.append(f"{op} {reg()}, [{cr()} + {rng.choice([rng.randrange(0, 280, w), -w, 260])}]")
@@ -110,23 +116,29 @@ def run_python(src):
     return m.console.decode(), m.cycles, m.stop_reason
 
 
-def run_flags(src, flags):
-    m = Machine(1 << 20); m.use_vok = flags; m.vok_audit = flags; m.load(asm.assemble(src)); m.run(200000)
+def run_flags(src, flags, vcache=0):
+    m = Machine(1 << 20); m.use_vok = flags; m.vok_audit = flags
+    if vcache:
+        m.enable_vcache(vcache)
+    m.load(asm.assemble(src)); m.run(200000)
     return m.console.decode(), m.cycles, m.stop_reason, list(m.v), bytes(m.ram[:1 << 16]), dict(m.cstats)
 
 
 class VerifiedFlags(unittest.TestCase):
     """The verified-register flag is a pure optimisation: architectural results never depend on it."""
     def test_flags_never_change_behaviour(self):
-        saved = total = 0
+        saved = total = vh = 0
         for seed in range(int(os.environ.get("VEYLITH_FUZZ_N", "150"))):
             src = program(seed)
             on, off = run_flags(src, True), run_flags(src, False)
+            vc = run_flags(src, True, vcache=1 + seed % 8)
             self.assertEqual(on[:5], off[:5], f"seed {seed}")
+            self.assertEqual(vc[:5], off[:5], f"seed {seed} (verified-granule cache)")
             self.assertEqual(on[5]["uses"], off[5]["uses"])
             self.assertLessEqual(on[5]["macs"], off[5]["macs"])
+            vh += vc[5]["vhits"]
             saved += off[5]["macs"] - on[5]["macs"]; total += off[5]["uses"]
-        self.assertGreater(saved, 0)
+        self.assertGreater(saved, 0); self.assertGreater(vh, 0)
 
 
 @unittest.skipUnless(shutil.which("gcc") or shutil.which("cc"), "no C compiler")

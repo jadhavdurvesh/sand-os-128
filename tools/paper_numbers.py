@@ -30,7 +30,15 @@ LETC = " ".join((f'{short(r["workload"])} & {r["cap_uses"]:,} & {r["macs_flags"]
 mc = json.load(open(os.path.join(root, "docs/paper/macro.json")))
 def nm(n): return n.replace("breadth-first search", "BFS").replace("longest common subsequence", "LCS").replace("sparse mat-vec, CSR", "SpMV (CSR)").replace("binary search tree", "BST").replace("3-point stencil", "stencil").split(" (")[0]
 MAC = " ".join((f'{nm(r["workload"])} & {r["footprint_bytes"] // 1024} & {r["cap_uses"]:,} & {r["macs_flags"]:,} & {m["sigil_noflags"]["8"]:.0f} & {m["sigil_flags"]["8"]:.0f} & {100 * 30 * r["tag_misses"]["4"] / r["glyphs_cap"]:.1f} & {100 * 30 * r["tag_misses"]["16"] / r["glyphs_cap"]:.1f} & {100 * 30 * r["tag_misses"]["64"] / r["glyphs_cap"]:.1f}' + chr(92) * 2).replace(",", chr(92) + ",") for r, m in zip(mc["rows"], mc["model"]))
+vc = json.load(open(os.path.join(root, "docs/paper/vcache.json")))
+def vname(n): return n.replace("linked list (128 nodes, 40 passes)", "list, 128 nodes").replace("linked list (16384 nodes, 2 passes)", "list, 16384 nodes").replace("binary search tree (4096 nodes)", "BST, 4096 nodes")
+def vrow(r):
+    z = r["sizes"]; g = r["glyphs"]; f = lambda k: f'{z[k]["macs"]:,}'.replace(",", chr(92) + ",")
+    sl = lambda k: f'{100 * 8 * z[k]["macs"] / g:.0f}'
+    return (f'{vname(r["workload"])} & {f("0")} & {f("256")} & {f("1024")} & {f("4096")} & {f("16384")} & {sl("0")} & {sl("1024")} & {sl("4096")}' + chr(92) * 2)
+VC = " ".join(vrow(r) for r in vc["rows"])
 with open(os.path.join(root, "docs/paper/numbers.tex"), "w") as f:
+    f.write("\\newcommand{\\VcRows}{" + VC + "}\n")
     f.write("\\newcommand{\\MacroRows}{" + MAC + "}\n")
     f.write("\\newcommand{\\LetCompRows}{" + LETC + "}\n")
     f.write("\\newcommand{\\LetRows}{" + LET + "}\n")

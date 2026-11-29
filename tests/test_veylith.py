@@ -169,6 +169,17 @@ class Sigil(unittest.TestCase):
         src=self.KEY+self.MINT+"li v6, 7\ncsq [v4 + 16], v6\nclq v7, [v4 + 16]\nhalt"
         a=run(src); b=Machine(); b.use_vok=False; b.load(asm.assemble(src)); b.run(1000)
         self.assertEqual((a.v,a.cycles),(b.v,b.cycles)); self.assertGreater(b.cstats["macs"],a.cstats["macs"])
+    def test_verified_granule_cache_skips_repeat_macs_but_not_after_a_store(self):
+        base=self.KEY+self.MINT+"sq [v2 + 64], v4\nlq v6, [v2 + 64]\nclq v7, [v6 + 0]\nlq v6, [v2 + 64]\nclq v7, [v6 + 0]\n"
+        m=Machine(); m.enable_vcache(64); m.load(asm.assemble(base+"halt")); m.run(1000)
+        self.assertEqual((m.cstats["uses"],m.cstats["macs"],m.cstats["vhits"]),(2,1,1))
+        m=Machine(); m.load(asm.assemble(base+"halt")); m.run(1000)
+        self.assertEqual((m.cstats["macs"],m.cstats["vhits"]),(2,0))
+        forged=base+"li v9, 1\nshli v9, v9, 70\nxor v9, v9, v4\nsq [v2 + 64], v9\nlq v6, [v2 + 64]\nclq v7, [v6 + 0]"
+        m=Machine(); m.enable_vcache(64); m.load(asm.assemble(forged)); m.run(1000)
+        src="la v120, handler\ncsrw tvec, v120\n"+forged+"\nhalt\nhandler:\ncsrr v121, tcause\nhalt"
+        m=Machine(); m.enable_vcache(64); m.load(asm.assemble(src)); m.run(1000)
+        self.assertEqual(m.v[121],isa.CAUSE_CAPABILITY)              # the store cleared the granule, so the forged capability is checked
     def test_indexed_load_store(self):
         m=run(self.KEY+self.MINT+"li v6, 0x0123456789ABCDEF0011223344556677\nli v12, 48\ncsqx v6, v4, v12\nclqx v7, v4, v12\nli v8, 0xCD\nli v12, 5\ncsbx v8, v4, v12\nclbx v9, v4, v12\nlb v10, [v2 + 5]\nlq v11, [v2 + 48]\nhalt")
         self.assertEqual((m.v[7],m.v[9],m.v[10],m.v[11]),(0x0123456789ABCDEF0011223344556677,0xCD,0xCD,0x0123456789ABCDEF0011223344556677))
