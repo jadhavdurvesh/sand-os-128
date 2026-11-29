@@ -1,0 +1,105 @@
+{
+ "granules": [
+  0,
+  64,
+  256,
+  1024,
+  4096,
+  16384
+ ],
+ "rows": [
+  {
+   "workload": "linked list (128 nodes, 40 passes)",
+   "sizes": {
+    "0": {
+     "macs": 5080,
+     "vhits": 0
+    },
+    "64": {
+     "macs": 5080,
+     "vhits": 0
+    },
+    "256": {
+     "macs": 127,
+     "vhits": 4953
+    },
+    "1024": {
+     "macs": 127,
+     "vhits": 4953
+    },
+    "4096": {
+     "macs": 127,
+     "vhits": 4953
+    },
+    "16384": {
+     "macs": 127,
+     "vhits": 4953
+    }
+   },
+   "glyphs": 32552,
+   "uses": 10240
+  },
+  {
+   "workload": "linked list (16384 nodes, 2 passes)",
+   "sizes": {
+    "0": {
+     "macs": 32766,
+     "vhits": 0
+    },
+    "64": {
+     "macs": 32766,
+     "vhits": 0
+    },
+    "256": {
+     "macs": 32766,
+     "vhits": 0
+    },
+    "1024": {
+     "macs": 32766,
+     "vhits": 0
+    },
+    "4096": {
+     "macs": 32766,
+     "vhits": 0
+    },
+    "16384": {
+     "macs": 16383,
+     "vhits": 16383
+    }
+   },
+   "glyphs": 409616,
+   "uses": 65536
+  },
+  {
+   "workload": "binary search tree (4096 nodes)",
+   "sizes": {
+    "0": {
+     "macs": 60210,
+     "vhits": 0
+    },
+    "64": {
+     "macs": 44787,
+     "vhits": 15423
+    },
+    "256": {
+     "macs": 30599,
+     "vhits": 29611
+    },
+    "1024": {
+     "macs": 14763,
+     "vhits": 45447
+    },
+    "4096": {
+     "macs": 7538,
+     "vhits": 52672
+    },
+    "16384": {
+     "macs": 7538,
+     "vhits": 52672
+    }
+   },
+   "glyphs": 383799,
+   "uses": 122468
+  }
+ ]
+}
